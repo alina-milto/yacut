@@ -1,5 +1,3 @@
-import random
-import string
 import asyncio
 
 from flask import flash, redirect, render_template, request
@@ -7,21 +5,7 @@ from flask import flash, redirect, render_template, request
 from yacut import app, db
 from yacut.forms import URLForm, UploadForm
 from yacut.models import URLMap
-from yacut.utils import upload_files_to_disk
-
-SYMBOLS = string.ascii_letters + string.digits
-SHORT_LINK_LENGTH = 6
-
-
-def get_unique_short_id():
-    short_id = ''.join(
-        random.choice(SYMBOLS) for _ in range(SHORT_LINK_LENGTH)
-    )
-    while URLMap.query.filter_by(short=short_id).first():
-        short_id = ''.join(
-            random.choice(SYMBOLS) for _ in range(SHORT_LINK_LENGTH)
-        )
-    return short_id
+from yacut.utils import get_unique_short_id, upload_files_to_disk
 
 
 @app.route('/', methods=['GET', 'POST'])

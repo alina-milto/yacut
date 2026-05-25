@@ -1,4 +1,6 @@
 import asyncio
+import random
+import string
 
 import aiohttp
 
@@ -6,6 +8,23 @@ API_HOST = 'https://cloud-api.yandex.net'
 API_VERSION = 'v1'
 REQUEST_UPLOAD_URL = f'{API_HOST}/{API_VERSION}/disk/resources/upload'
 DOWNLOAD_LINK_URL = f'{API_HOST}/{API_VERSION}/disk/resources/download'
+
+MAX_ATTEMPTS = 10
+SYMBOLS = string.ascii_letters + string.digits
+SHORT_LINK_LENGTH = 6
+
+
+def get_unique_short_id():
+    from yacut.models import URLMap
+    for _ in range(MAX_ATTEMPTS):
+        short_id = ''.join(
+            random.choice(SYMBOLS) for _ in range(SHORT_LINK_LENGTH)
+        )
+        if not URLMap.query.filter_by(short=short_id).first():
+            return short_id
+    raise RuntimeError(
+        'Не удалось сгенерировать уникальный идентификатор.'
+    )
 
 
 async def upload_file(session, file_name, file_data, disk_token):

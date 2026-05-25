@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>Страница не найдена</title>
-</head>
-<body>
-  <h1>404 — Страница не найдена</h1>
-  <a href="/">На главную</a>
-</body>
-</html>
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container my-5 px-4">
+  <h1 class="text-center">404 — Страница не найдена</h1>
+  <p class="text-center">
+    <a href="{{ url_for('index_view') }}">На главную</a>
+  </p>
+</section>
+{% endblock %}

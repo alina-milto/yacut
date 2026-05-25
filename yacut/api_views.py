@@ -4,13 +4,15 @@ from flask import jsonify, request
 
 from yacut import app, db
 from yacut.models import URLMap
-from yacut.views import get_unique_short_id
+from yacut.utils import get_unique_short_id
 
 ALLOWED_SYMBOLS = set(
     'abcdefghijklmnopqrstuvwxyz'
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
     '0123456789'
 )
+
+MAX_SHORT_ID_LENGTH = 16
 
 
 @app.route('/api/id/', methods=['POST'])
@@ -28,7 +30,7 @@ def create_id():
         )
     custom_id = data.get('custom_id')
     if custom_id:
-        if (len(custom_id) > 16
+        if (len(custom_id) > MAX_SHORT_ID_LENGTH
                 or not set(custom_id).issubset(ALLOWED_SYMBOLS)):
             return (
                 jsonify({
