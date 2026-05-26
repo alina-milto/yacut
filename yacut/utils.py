@@ -4,6 +4,8 @@ import string
 
 import aiohttp
 
+from yacut.models import URLMap
+
 API_HOST = 'https://cloud-api.yandex.net'
 API_VERSION = 'v1'
 REQUEST_UPLOAD_URL = f'{API_HOST}/{API_VERSION}/disk/resources/upload'
@@ -15,7 +17,6 @@ SHORT_LINK_LENGTH = 6
 
 
 def get_unique_short_id():
-    from yacut.models import URLMap
     for _ in range(MAX_ATTEMPTS):
         short_id = ''.join(
             random.choice(SYMBOLS) for _ in range(SHORT_LINK_LENGTH)
