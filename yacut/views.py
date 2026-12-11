@@ -1,34 +1,27 @@
 import asyncio
 
-from flask import flash, redirect, render_template, request
+from flask import flash, redirect, render_template
 
 from yacut import app, db
-from yacut.forms import URLForm, UploadForm
-from yacut.models import URLMap
-from yacut.utils import get_unique_short_id, upload_files_to_disk
+from yacut.constants import DISK_UPLOAD_FAILED
+from yacut.forms import UploadForm, URLForm
+from yacut.models import ShortLinkError, URLMap
+from yacut.utils import DiskUploadError, upload_files_to_disk
 
 
 @app.route('/', methods=['GET', 'POST'])
 def index_view():
     form = URLForm()
-    if form.validate_on_submit():
-        short_id = form.custom_id.data
-        if not short_id:
-            short_id = get_unique_short_id()
-        if short_id == 'files':
-            flash('Предложенный вариант короткой ссылки уже существует.')
-            return render_template('index.html', form=form)
-        if URLMap.query.filter_by(short=short_id).first():
-            flash('Предложенный вариант короткой ссылки уже существует.')
-            return render_template('index.html', form=form)
-        url_map = URLMap(
-            original=form.original_link.data,
-            short=short_id
-        )
-        db.session.add(url_map)
-        db.session.commit()
-        return render_template('index.html', form=form, short_id=short_id)
-    return render_template('index.html', form=form)
+    if not form.validate_on_submit():
+        return render_template('index.html', form=form)
+    try:
+        url_map = URLMap.create(form.original_link.data, form.custom_id.data)
+    except ShortLinkError as error:
+        flash(str(error))
+        return render_template('index.html', form=form)
+    return render_template(
+        'index.html', form=form, short_link=url_map.get_short_link()
+    )
 
 
 @app.route('/<string:short_id>')
@@ -40,21 +33,21 @@ def redirect_view(short_id):
 @app.route('/files', methods=['GET', 'POST'])
 def files_view():
     form = UploadForm()
-    results = []
-    if form.validate_on_submit():
-        files = request.files.getlist('files')
-        files_data = [(f.filename, f.read()) for f in files]
-        disk_token = app.config.get('DISK_TOKEN', '')
-        file_results = asyncio.run(
-            upload_files_to_disk(files_data, disk_token)
+    if not form.validate_on_submit():
+        return render_template('files.html', form=form)
+    files_data = [(file.filename, file.read()) for file in form.files.data]
+    try:
+        download_links = asyncio.run(
+            upload_files_to_disk(files_data, app.config['DISK_TOKEN'])
         )
-        for file_name, download_link in file_results:
-            short_id = get_unique_short_id()
-            url_map = URLMap(original=download_link, short=short_id)
-            db.session.add(url_map)
-            db.session.commit()
-            results.append({
-                'name': file_name,
-                'short_link': request.host_url + short_id
-            })
+    except DiskUploadError:
+        flash(DISK_UPLOAD_FAILED)
+        return render_template('files.html', form=form)
+    results = []
+    for (file_name, _), link in zip(files_data, download_links):
+        url_map = URLMap.create(link, commit=False)
+        results.append(
+            {'name': file_name, 'short_link': url_map.get_short_link()}
+        )
+    db.session.commit()
     return render_template('files.html', form=form, results=results)

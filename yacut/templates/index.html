@@ -50,10 +50,10 @@
           {% endif %}
         {% endwith %}
 
-        {% if short_id %}
+        {% if short_link %}
           <h5 class="text-center">
             Ваша короткая ссылка:
-            <a href="{{ request.host_url }}{{ short_id }}">{{ request.host_url }}{{ short_id }}</a>
+            <a href="{{ short_link }}">{{ short_link }}</a>
           </h5>
         {% endif %}
       </div>

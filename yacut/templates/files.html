@@ -19,6 +19,12 @@
     </div>
   </div>
 
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+      <h5 class="text-center" style="color:red">{{ message }}</h5>
+    {% endfor %}
+  {% endwith %}
+
   {% if results %}
   <div class="container mt-4">
     <table class="table">
