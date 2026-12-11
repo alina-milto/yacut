@@ -1,3 +1,4 @@
+"""REST API: create a short link and get the original link."""
 from http import HTTPStatus
 from urllib.parse import urlparse
 
@@ -12,6 +13,7 @@ from yacut.models import ShortLinkError, URLMap
 
 
 def is_valid_url(url):
+    """Check that the value is an http(s) URL with a domain."""
     if not isinstance(url, str):
         return False
     parsed = urlparse(url)
@@ -20,6 +22,7 @@ def is_valid_url(url):
 
 @app.route('/api/id/', methods=['POST'])
 def create_id():
+    """Create a short link from JSON ``{"url": ..., "custom_id": ...}``."""
     data = request.get_json(force=True, silent=True)
     if not data or not isinstance(data, dict):
         raise InvalidAPIUsage(NO_REQUEST_BODY)
@@ -42,6 +45,7 @@ def create_id():
 
 @app.route('/api/id/<string:short_id>/', methods=['GET'])
 def get_url(short_id):
+    """Return the original link for a short name."""
     url_map = URLMap.get(short_id)
     if not url_map:
         raise InvalidAPIUsage(SHORT_NOT_FOUND, HTTPStatus.NOT_FOUND)

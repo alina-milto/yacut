@@ -1,3 +1,4 @@
+"""Limits and user-facing messages shared by the app."""
 import re
 import string
 
@@ -9,12 +10,12 @@ SHORT_ALLOWED_SYMBOLS = string.ascii_letters + string.digits
 SHORT_PATTERN = re.compile(r'[A-Za-z0-9]+')
 RESERVED_SHORTS = ('files',)
 
-NO_REQUEST_BODY = 'Отсутствует тело запроса'
-URL_REQUIRED = '"url" является обязательным полем!'
-INVALID_URL = 'Указан недопустимый URL'
-URL_TOO_LONG = 'Ссылка слишком длинная'
-INVALID_SHORT = 'Указано недопустимое имя для короткой ссылки'
-SHORT_EXISTS = 'Предложенный вариант короткой ссылки уже существует.'
-SHORT_GENERATION_FAILED = 'Не удалось сгенерировать уникальную короткую ссылку'
-SHORT_NOT_FOUND = 'Указанный id не найден'
-DISK_UPLOAD_FAILED = 'Не удалось загрузить файлы на Яндекс Диск'
+NO_REQUEST_BODY = 'Request body is missing.'
+URL_REQUIRED = '"url" is a required field.'
+INVALID_URL = 'Invalid URL.'
+URL_TOO_LONG = 'The link is too long.'
+INVALID_SHORT = 'Invalid short link name.'
+SHORT_EXISTS = 'This short link already exists.'
+SHORT_GENERATION_FAILED = 'Could not generate a unique short link.'
+SHORT_NOT_FOUND = 'Short link not found.'
+DISK_UPLOAD_FAILED = 'Could not upload files to Yandex Disk.'

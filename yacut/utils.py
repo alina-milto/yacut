@@ -1,3 +1,4 @@
+"""Asynchronous file uploads to Yandex Disk."""
 import asyncio
 import uuid
 
@@ -11,10 +12,15 @@ APP_FOLDER = 'app:/'
 
 
 class DiskUploadError(Exception):
-    pass
+    """Raised when files cannot be uploaded to Yandex Disk."""
 
 
 async def upload_file(session, file_name, file_data, headers):
+    """Upload one file and return its download link.
+
+    A random prefix keeps files with the same name from overwriting
+    each other.
+    """
     path = f'{APP_FOLDER}{uuid.uuid4().hex}_{file_name}'
     async with session.get(
         REQUEST_UPLOAD_URL, headers=headers, params={'path': path}
@@ -31,6 +37,7 @@ async def upload_file(session, file_name, file_data, headers):
 
 
 async def upload_files_to_disk(files_data, disk_token):
+    """Upload all files at the same time and return their links."""
     if not disk_token:
         raise DiskUploadError('DISK_TOKEN is not set.')
     headers = {'Authorization': f'OAuth {disk_token}'}
