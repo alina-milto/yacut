@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    name: flake8 + pytest
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: flake8
+      - name: Run tests
+        run: pytest
+
+  migrations:
+    name: Migrations on PostgreSQL
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: yacut
+          POSTGRES_USER: yacut
+          POSTGRES_PASSWORD: yacut
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      FLASK_APP: yacut
+      SECRET_KEY: ci-secret-key
+      DATABASE_URI: postgresql+psycopg://yacut:yacut@localhost:5432/yacut
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt "psycopg[binary]"
+      - name: Apply migrations
+        run: flask db upgrade
+      - name: Check that models match migrations
+        run: flask db check
+      - name: Roll back and apply again
+        run: |
+          flask db downgrade base
+          flask db upgrade

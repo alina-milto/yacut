@@ -1,45 +1,57 @@
+openapi: 3.0.3
 info:
-  title: Проект YaCut
-  version: 0.1.0
+  title: YaCut API
+  description: Create short links and look up the original links.
+  version: 1.0.0
 tags: []
 paths:
   /api/id/:
     post:
-      parameters: []
+      summary: Create a short link
+      description: >-
+        Creates a short link for `url`. If `custom_id` is empty or missing,
+        a random 6-character short name is generated.
       requestBody:
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/create_id_rec'
+              $ref: '#/components/schemas/CreateLinkRequest'
       responses:
         '201':
+          description: Short link created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/create_id'
-          description: Successful response
+                $ref: '#/components/schemas/CreateLinkResponse'
         '400':
+          description: Invalid request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               examples:
-                Пустой запрос:
+                Empty request:
                   value:
-                    message: Отсутствует тело запроса
-                Недопустимый короткий идентификатор:
+                    message: Request body is missing.
+                Missing required field:
                   value:
-                    message: "Указано недопустимое имя для короткой ссылки"
-                Отсутствует обязательное поле:
+                    message: '"url" is a required field.'
+                Invalid URL:
                   value:
-                    message: '"url" является обязательным полем!'
-                Предложенное сокращение уже существует:
+                    message: Invalid URL.
+                URL too long:
                   value:
-                    message: "Предложенный вариант короткой ссылки уже существует."
-          description: Not found
-      summary: Create Id
+                    message: The link is too long.
+                Invalid short link name:
+                  value:
+                    message: Invalid short link name.
+                Short link already exists:
+                  value:
+                    message: This short link already exists.
   /api/id/{short_id}/:
     get:
+      summary: Get the original link
       parameters:
         - in: path
           name: short_id
@@ -48,51 +60,55 @@ paths:
           required: true
       responses:
         '200':
+          description: Original link found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/get_url'
-          description: Successful response
+                $ref: '#/components/schemas/GetLinkResponse'
         '404':
+          description: Short link not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               examples:
-                Несуществующий id:
+                Unknown short link:
                   value:
-                    message: Указанный id не найден
-          description: Not found
-      summary: Get Url
-openapi: 3.0.3
+                    message: Short link not found.
 components:
   schemas:
+    CreateLinkRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+          example: https://www.python.org/doc/
+        custom_id:
+          type: string
+          maxLength: 16
+          pattern: '^[A-Za-z0-9]+$'
+          example: docs
+    CreateLinkResponse:
+      type: object
+      properties:
+        url:
+          type: string
+          example: https://www.python.org/doc/
+        short_link:
+          type: string
+          example: http://localhost:5000/docs
+    GetLinkResponse:
+      type: object
+      properties:
+        url:
+          type: string
+          example: https://www.python.org/doc/
     Error:
+      type: object
       properties:
         message:
           type: string
-      type: object
-    get_url:
-      properties:
-        url:
-          type: string
-      type: object
-      description: Получение ссылки по идентификатору
-    create_id:
-      properties:
-        url:
-          type: string
-        short_link:
-          type: string
-      type: object
-      description: Генерация новой ссылки
-    create_id_rec:
-      properties:
-        url:
-          type: string
-        custom_id:
-          type: string
-      type: object
-      required:
-          - url
-      description: Генерация новой ссылки

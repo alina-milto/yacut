@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="{{ url_for('static', filename='img/fav/fav.ico') }}" type="image">
+  <link rel="icon" href="{{ url_for('static', filename='img/fav/favicon.ico') }}" type="image">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-  <title>YaCut - укоротитель ссылок</title>
+  <title>YaCut — link shortener</title>
 </head>
 <body>
   <header class="pb-5">
@@ -13,10 +13,10 @@
       <div class="container">
         <ul class="nav nav-pills">
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('index_view') }}">Главная</a>
+            <a class="nav-link" href="{{ url_for('index_view') }}">Home</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="{{ url_for('files_view') }}">Загрузка файлов</a>
+            <a class="nav-link" href="{{ url_for('files_view') }}">File upload</a>
           </li>
         </ul>
       </div>
@@ -28,7 +28,7 @@
   </main>
 
   <footer class="fixed-bottom border-top text-center py-3">
-    <p>Укоротитель ссылок YaCut</p>
+    <p>YaCut link shortener</p>
   </footer>
 
   <script src="{{ url_for('static', filename='js/jquery-3.2.1.slim.min.js') }}"></script>
