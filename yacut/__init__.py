@@ -6,6 +6,8 @@ from settings import config
 
 app = Flask(__name__)
 app.config.from_object(config)
+if not app.config['SECRET_KEY']:
+    raise RuntimeError('The SECRET_KEY environment variable is not set.')
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
