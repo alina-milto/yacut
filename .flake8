@@ -6,7 +6,6 @@ exclude =
     venv,
     .venv,
     env,
-    migrations,
-    tests
+    migrations
 per-file-ignores =
     yacut/__init__.py: F401, E402
