@@ -7,8 +7,10 @@
 A link shortener with a website and a REST API. It can also upload files
 to Yandex Disk asynchronously and give a short link for each file.
 
-> The HTML/CSS templates were provided by Yandex Practicum. My part is the
-> Flask backend: routes, API, database, Yandex Disk integration, tests and CI.
+> The page layout (HTML/CSS) and the original API specification were provided
+> by Yandex Practicum. I turned the layout into Jinja templates and built the
+> Flask backend: routes, forms, API, database, async Yandex Disk uploads,
+> error handlers, tests and CI.
 
 ## Highlights
 
